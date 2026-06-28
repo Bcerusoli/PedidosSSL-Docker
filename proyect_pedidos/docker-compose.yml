@@ -1,0 +1,85 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: cafeteria
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pedidos-net
+
+  backend-crud:
+    build:
+      context: ./Pedidos1/Pedidos1
+      dockerfile: Dockerfile
+    container_name: backend-crud
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/cafeteria
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pedidos-net
+
+  backend2:
+    build:
+      context: ./Pedidos2/Pedidos2
+      dockerfile: Dockerfile
+    container_name: backend2
+    ports:
+      - "8082:8080"
+    networks:
+      - pedidos-net
+
+  backend3:
+    build:
+      context: ./Pedidos3/Pedidos3
+      dockerfile: Dockerfile
+    container_name: backend3
+    ports:
+      - "8083:8080"
+    networks:
+      - pedidos-net
+
+  frontend:
+    build:
+      context: ./pedidos-frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    # Sin puerto expuesto al host: solo el gateway nginx accede internamente
+    depends_on:
+      - backend-crud
+    networks:
+      - pedidos-net
+
+  productos-frontend:
+    build:
+      context: ./productos-frontend
+      dockerfile: Dockerfile
+    container_name: productos-frontend
+    # Sin puerto expuesto al host: solo el gateway nginx accede internamente
+    depends_on:
+      - backend-crud
+    networks:
+      - pedidos-net
+
+networks:
+  pedidos-net:
+    name: pedidos-net
+    driver: bridge
+
+volumes:
+  postgres_data:

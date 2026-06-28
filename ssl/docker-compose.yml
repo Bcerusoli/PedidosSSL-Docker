@@ -1,0 +1,40 @@
+services:
+
+  ssl-pedidos:
+    image: alpine/mkcert
+    container_name: ssl-pedidos
+    working_dir: /output
+    volumes:
+      - ./certificados:/rootca
+      - ./certificados/pedidos:/output
+    environment:
+      - "CAROOT=/rootca"
+    command: ["pedidos.com", "*.pedidos.com", "localhost", "127.0.0.1"]
+
+  ssl-test:
+    image: alpine/mkcert
+    container_name: ssl-test
+    working_dir: /output
+    volumes:
+      - ./certificados:/rootca
+      - ./certificados/test:/output
+    environment:
+      - "CAROOT=/rootca"
+    command: ["test.com", "*.test.com", "localhost", "127.0.0.1"]
+    depends_on:
+      ssl-pedidos:
+        condition: service_completed_successfully
+
+  ssl-productos:
+    image: alpine/mkcert
+    container_name: ssl-productos
+    working_dir: /output
+    volumes:
+      - ./certificados:/rootca
+      - ./certificados/productos:/output
+    environment:
+      - "CAROOT=/rootca"
+    command: ["productos.com", "*.productos.com", "localhost", "127.0.0.1"]
+    depends_on:
+      ssl-test:
+        condition: service_completed_successfully

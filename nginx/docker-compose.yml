@@ -1,0 +1,17 @@
+services:
+
+  nginx:
+    image: nginx:alpine
+    container_name: gateway
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./conf:/etc/nginx/conf.d:ro
+      - ./certificados:/etc/nginx/certificados:ro
+    networks:
+      - pedidos-net
+
+networks:
+  pedidos-net:
+    external: true

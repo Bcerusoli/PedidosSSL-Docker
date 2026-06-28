@@ -1,0 +1,31 @@
+server {
+    listen 80;
+
+    # Frontend React
+    location / {
+        proxy_pass http://frontend:80;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Backend 1 - CRUD de Pedidos
+    location /api/pedidos/ {
+        proxy_pass http://backend-crud:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Backend 2
+    location /api/back2/ {
+        proxy_pass http://backend2:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Backend 3
+    location /api/back3/ {
+        proxy_pass http://backend3:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}

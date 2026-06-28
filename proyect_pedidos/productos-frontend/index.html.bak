@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Productos Pedidos - Cafetería</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: #f4f1ee;
+    color: #2c1810;
+  }
+  header {
+    background: #4b2e1e;
+    color: #fff;
+    padding: 1.2rem 2rem;
+  }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  .toolbar { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+  button {
+    background: #4b2e1e;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button:hover { background: #6b4226; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  }
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+  }
+  th { background: #ecd9c8; }
+  tr:last-child td { border-bottom: none; }
+  .empty, .error, .loading { padding: 1rem; text-align: center; color: #666; }
+  .error { color: #b00020; }
+  .total { font-weight: bold; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Productos pedidos - Cafetería</h1>
+  </header>
+  <main>
+    <div class="toolbar">
+      <button onclick="cargar()">🔄 Actualizar</button>
+    </div>
+    <div id="contenido" class="loading">Cargando...</div>
+  </main>
+
+  <script>
+    const BASE = '/api/pedidos/pedidos';
+
+    async function cargar() {
+      const contenido = document.getElementById('contenido');
+      contenido.className = 'loading';
+      contenido.textContent = 'Cargando...';
+      try {
+        const res = await fetch(BASE);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const pedidos = await res.json();
+
+        const totales = {};
+        (Array.isArray(pedidos) ? pedidos : []).forEach(p => {
+          const producto = p.producto || 'Sin nombre';
+          const cantidad = Number(p.cantidad) || 0;
+          totales[producto] = (totales[producto] || 0) + cantidad;
+        });
+
+        const productos = Object.entries(totales).sort((a, b) => b[1] - a[1]);
+
+        if (productos.length === 0) {
+          contenido.className = 'empty';
+          contenido.textContent = 'No hay pedidos registrados.';
+          return;
+        }
+
+        const totalGeneral = productos.reduce((acc, [, cant]) => acc + cant, 0);
+
+        let html = '<table><thead><tr><th>Producto</th><th>Cantidad pedida</th></tr></thead><tbody>';
+        productos.forEach(([producto, cantidad]) => {
+          html += `<tr><td>${producto}</td><td>${cantidad}</td></tr>`;
+        });
+        html += `<tr class="total"><td>Total</td><td>${totalGeneral}</td></tr>`;
+        html += '</tbody></table>';
+
+        contenido.className = '';
+        contenido.innerHTML = html;
+      } catch (err) {
+        contenido.className = 'error';
+        contenido.textContent = 'Error al cargar los productos. Verifique que el backend esté activo.';
+      }
+    }
+
+    cargar();
+  </script>
+</body>
+</html>

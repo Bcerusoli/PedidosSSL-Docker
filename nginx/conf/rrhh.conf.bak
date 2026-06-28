@@ -1,0 +1,29 @@
+server {
+    listen 80;
+    server_name rrhh.com www.rrhh.com;
+
+    # Redirige todo el tráfico HTTP a HTTPS
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name rrhh.com www.rrhh.com;
+
+    ssl_certificate     /etc/nginx/certificados/rrhh.com.pem;
+    ssl_certificate_key /etc/nginx/certificados/rrhh.com-key.pem;
+
+    location / {
+        proxy_pass http://frontend:80;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /api/pedidos/ {
+        proxy_pass http://backend-crud:8080/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
